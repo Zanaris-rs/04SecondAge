@@ -1,0 +1,5 @@
+# <type> <id> <name> - ids come from tools/plugins/PluginIds.ts
+model auto plugin_ghost_chest_closed
+model auto plugin_ghost_chest_open
+loc auto ghost_chest_closed
+loc auto ghost_chest_open
