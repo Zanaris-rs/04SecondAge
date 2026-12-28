@@ -8,7 +8,7 @@ Each plugin is self-contained, carries no server-specific ids, and ships no game
 ## Installing
 
 Requires the plugin tooling from [Zanaris-rs/Engine-TS](https://github.com/Zanaris-rs/Engine-TS)
-on branch `289-plugin`.
+on branch `289-plugin`. `timber` needs plugin API 1.1. The others need 1.0 or later.
 
 ```sh
 cd engine
@@ -27,6 +27,13 @@ Add `--plugin <name>` to install just one.
 | `dragon_scimitar` | an item: imported models, `iop2` wield, an attack-level gate |
 | `ghost_chest` | scenery: a two-state loc with `oploc` scripts and `loc_change` |
 | `kharzul` | a boss: Kharzul, the Ash Fiend, in the Demonic Ruins. Two phases, minions, telegraphed attacks, drops on core demons via the `npc_death` hook |
+| `grizzlemaw` | a free-to-play boss: a she-bear west of Lumbridge whose cubs call her into the fight. Her pelt becomes a cape at Crafting 28 |
+| `gurgle` | a river troll who throws stones at range and eats raw fish from your pack to heal. He drops fish to cook |
+| `forgebound` | an iron golem in the Dwarven Mine that shrugs off blades. It drops ore, and its core becomes gauntlets at Smithing 60 |
+| `mossgrave` | a bog wyrm among the Wilderness green dragons: dragonfire, a poison miasma and wyrmlings. Drops hides, and a scale for a dragonhide body at Crafting 63 |
+| `timber` | a skill change: Woodcutting retuned by overriding one upstream script and patching one upstream config (API 1.1) |
+
+The numbers behind the bosses, and the rules they are held to, are in [BALANCE.md](BALANCE.md).
 
 The dragon scimitar shipped with Monkey Madness in December 2004 but is absent from the January
 2005 cache this revision preserves, so it is a real gap rather than an invention.
@@ -103,6 +110,22 @@ cape at 1 in 24, plus a rune-tier table and a hard clue chance. Your kill count 
 Staff commands on a non-production world: `::~kharzul` (his hitpoints, phase and mode, and your
 kill count), `::~kharzul_next 1|2|3` (force melee, volley or ash fall next), `::~kharzul_summon`.
 
+## Changing upstream content: timber
+
+API 1.0 plugins can only add things. API 1.1 lets a plugin change what is already there, and
+`timber` uses that to retune Woodcutting:
+
+- **A script override.** `plugin.json` names the upstream script it replaces, with a hash of the
+  upstream text: `"overrides": { "[label,get_logs]": "5bfcad4105" }`. The plugin's own
+  `[label,get_logs]` is compiled in its place. If upstream changes that script, the hash stops
+  matching and verification fails. A plugin never silently overrides code it hasn't seen.
+- **A config patch.** `configs/maple.patch` lists the lines it removes and adds in
+  `maple_tree_table`. If one of those lines changes upstream, the build stops.
+- **Loc spawns.** Two extra maples near Seers' Village, declared in `plugin.json`, fell and grow back
+  like any other tree.
+
+Woodcutting is the worked example. The same three tools reach every skill.
+
 ## Known limits
 
 - **Rigged models do not port between revisions.** Vertex and face labels are reassigned per
@@ -110,6 +133,11 @@ kill count), `::~kharzul_next 1|2|3` (force melee, volley or ash fall next), `::
   weapon held in one hand, is usually fine. The tooling warns on import.
 - **npc ids are scarce at 289** - the type is an 11-bit field, leaving a few hundred ids in total
   across every plugin on a server. Objects, scenery and varbits are effectively unlimited.
+- **Plugin locs are not drawn on the minimap.** The client draws its map icons from its own copy
+  of the map, so it does not know about them.
+- **Item-on-item has one direction per pair.** Each item-on-item script belongs to one item. Where
+  upstream already owns a tool's script (the needle, the hammer), a plugin must put its script on
+  its own item. You use the needle on the pelt, not the pelt on the needle.
 - **Custom animation frames are not supported**, because frame ids must stay dense and cannot use
   a reserved range.
 
