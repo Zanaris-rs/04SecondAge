@@ -26,6 +26,7 @@ Add `--plugin <name>` to install just one.
 | --- | --- |
 | `dragon_scimitar` | an item: imported models, `iop2` wield, an attack-level gate |
 | `ghost_chest` | scenery: a two-state loc with `oploc` scripts and `loc_change` |
+| `kharzul` | a boss: Kharzul, the Ash Fiend, in the Demonic Ruins. Two phases, minions, telegraphed attacks, drops on core demons via the `npc_death` hook |
 
 The dragon scimitar shipped with Monkey Madness in December 2004 but is absent from the January
 2005 cache this revision preserves, so it is a real gap rather than an invention.
@@ -34,7 +35,7 @@ The dragon scimitar shipped with Monkey Madness in December 2004 but is absent f
 
 ```
 plugins/<name>/
-    plugin.json      identity, target revision, dependencies, asset sources
+    plugin.json      identity, target revision and API, settings, spawns, asset sources
     plugin.pack      the ids it needs, as symbols
     configs/*.obj    .loc, .npc, ... game configs
     scripts/*.rs2    triggers and behaviour
@@ -66,6 +67,41 @@ extracted from a cache is redistributed here.
 **A target revision.** `"revision": 289` is enforced at install. Ids are per-revision - npc and loc
 both move between 289 and 377 - so a plugin used on the wrong one would not fail cleanly, it would
 *half-work*, with content resolving to whatever now occupies those ids.
+
+**A target API.** `"api": "^1.0"` says which plugin API the plugin was written for. A server
+outside that range refuses it at verification. The API is specified in
+[PLUGIN_API.md](https://github.com/Zanaris-rs/Engine-TS/blob/289-plugin/PLUGIN_API.md).
+
+**Settings and spawns.** A plugin declares the numbers an operator may want to tune, and where its
+npcs stand, rather than hardcoding either. `kharzul` is the worked example of both.
+
+## Kharzul, the Ash Fiend
+
+A level 238 demon in the Demonic Ruins, at level 46 Wilderness. He is force-multi, so a
+group can fight him wherever he stands.
+
+- **Melee**: up close, as any demon.
+- **Fire volley**: a fire wave at everyone within 10 tiles. Protect from Magic blocks it.
+- **Ash fall**: marks the tile under each nearby player. Three ticks later it lands on anyone
+  still standing there. Move. An **ashen sigil** in your inventory halves it.
+- **Enrage**: at half health he roars and releases two cinder spawn. They never fight back. They
+  drift to him and heal him if they arrive. Kill them first. After this he swings faster and
+  favours the ash fall.
+
+Greater and black demons drop the ashen sigil, at 1 in 128 by default. Kharzul drops the ashen
+cape at 1 in 24, plus a rune-tier table and a hard clue chance. Your kill count is kept.
+
+| setting | default | |
+| --- | --- | --- |
+| `enrage_percent` | 50 | the share of his hitpoints at which he enrages |
+| `spawn_heal` | 25 | hitpoints a cinder spawn restores |
+| `volley_maxhit` | 28 | fire volley max hit |
+| `ashfall_maxhit` | 32 | ash fall max hit |
+| `cape_drop_rate` | 24 | 1 in this many kills |
+| `sigil_drop_rate` | 128 | 1 in this many greater or black demon kills |
+
+Staff commands on a non-production world: `::~kharzul` (his hitpoints, phase and mode, and your
+kill count), `::~kharzul_next 1|2|3` (force melee, volley or ash fall next), `::~kharzul_summon`.
 
 ## Known limits
 
