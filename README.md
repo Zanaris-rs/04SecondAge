@@ -8,8 +8,8 @@ Each plugin is self-contained, carries no server-specific ids, and ships no game
 ## Installing
 
 Requires the plugin tooling from [Zanaris-rs/Engine-TS](https://github.com/Zanaris-rs/Engine-TS)
-on branch `289-plugin`. `gurgle`, `mossgrave` and `dragon_scimitar` need plugin API 1.2, `timber`
-needs 1.1, and the others need 1.0 or later.
+on branch `289-plugin`. `gull_isle` needs plugin API 1.3, `gurgle`, `mossgrave` and
+`dragon_scimitar` need 1.2, `timber` needs 1.1, and the others need 1.0 or later.
 
 ```sh
 cd engine
@@ -32,6 +32,7 @@ Add `--plugin <name>` to install just one.
 | `gurgle` | a river troll who throws stones at range and eats raw fish from your pack to heal. He drops fish to cook, and one kill in 16 a hood, a later revision's model, relabelled for this one |
 | `forgebound` | an iron golem in the Dwarven Mine that shrugs off blades. It drops ore, and its core becomes gauntlets at Smithing 60 |
 | `mossgrave` | a bog wyrm among the Wilderness green dragons: dragonfire, a poison miasma and wyrmlings. Drops hides, and a scale for a dragonhide body at Crafting 63, also a later revision's model |
+| `gull_isle` | the map: an island in nine new map squares, reached by a rowing boat that a map patch puts on the Port Sarim beach (API 1.3) |
 | `timber` | a skill change: Woodcutting retuned by overriding one upstream script and patching one upstream config (API 1.1) |
 
 The numbers behind the bosses, and the rules they are held to, are in [BALANCE.md](BALANCE.md).
