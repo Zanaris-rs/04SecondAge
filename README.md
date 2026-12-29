@@ -3,7 +3,7 @@
 Plugins for [Lost City](https://github.com/LostCityRS/Server) at revision **289**.
 
 A proof of concept for content that installs alongside the game rather than being forked into it.
-Each plugin is self-contained, carries no server-specific ids, and ships no game assets.
+Each plugin is self-contained, carries no server-specific ids, and ships no game assets taken from a cache.
 
 ## Installing
 
@@ -32,7 +32,7 @@ Add `--plugin <name>` to install just one.
 | `gurgle` | a river troll who throws stones at range and eats raw fish from your pack to heal. He drops fish to cook, and one kill in 16 a hood, a later revision's model, relabelled for this one |
 | `forgebound` | an iron golem in the Dwarven Mine that shrugs off blades. It drops ore, and its core becomes gauntlets at Smithing 60 |
 | `mossgrave` | a bog wyrm among the Wilderness green dragons: dragonfire, a poison miasma and wyrmlings. Drops hides, and a scale for a dragonhide body at Crafting 63, also a later revision's model |
-| `gull_isle` | the map: an island in nine new map squares, reached by a rowing boat that a map patch puts on the Port Sarim beach (API 1.3) |
+| `gull_isle` | the map: an island in nine new map squares, reached by a rowing boat that a map patch puts on the Port Sarim beach, with a sou'wester whose model was made from scratch (API 1.3) |
 | `timber` | a skill change: Woodcutting retuned by overriding one upstream script and patching one upstream config (API 1.1) |
 
 The numbers behind the bosses, and the rules they are held to, are in [BALANCE.md](BALANCE.md).
@@ -62,7 +62,7 @@ collision with whatever else the installer has. The installing server assigns fr
 range and pins the choice, so an id never moves once given - ids reach player saves, and a
 reshuffle silently rewrites what people own.
 
-**No assets.** Models are declared, not shipped:
+**No extracted assets.** Models taken from the game are declared, not shipped:
 
 ```json
 "assets": [
@@ -72,6 +72,10 @@ reshuffle silently rewrites what people own.
 
 The installer copies them out of your own content checkout. A plugin is a recipe, so nothing
 extracted from a cache is redistributed here.
+
+A model the plugin's authors made is different: it ships in the plugin's `models/` folder and is
+listed under `models` in `plugin.json`, and the installer moves it into place (API 1.3).
+gull_isle's sou'wester is one, built in code by the engine's `tools/plugins/examples/SouWester.ts`.
 
 A worn item or a dialogue head is *rigged*: its vertices carry labels that tie them to animation
 groups, and Jagex renumbered those groups between revisions. Such an asset says which skeleton it
@@ -157,6 +161,6 @@ Woodcutting is the worked example. The same three tools reach every skill.
 
 ## Licence
 
-MIT for the plugin sources. Game assets are not included; the installer fetches them from your own
+MIT for the plugin sources, including the models the authors made. Game assets are not included; the installer fetches them from your own
 copy of the [content repository](https://github.com/LostCityRS/Content), whose assets remain the
 intellectual property of Jagex Ltd.
