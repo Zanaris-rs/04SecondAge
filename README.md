@@ -8,7 +8,8 @@ Each plugin is self-contained, carries no server-specific ids, and ships no game
 ## Installing
 
 Requires the plugin tooling from [Zanaris-rs/Engine-TS](https://github.com/Zanaris-rs/Engine-TS)
-on branch `289-plugin`. `timber` needs plugin API 1.1. The others need 1.0 or later.
+on branch `289-plugin`. `gurgle`, `mossgrave` and `dragon_scimitar` need plugin API 1.2, `timber`
+needs 1.1, and the others need 1.0 or later.
 
 ```sh
 cd engine
@@ -28,9 +29,9 @@ Add `--plugin <name>` to install just one.
 | `ghost_chest` | scenery: a two-state loc with `oploc` scripts and `loc_change` |
 | `kharzul` | a boss: Kharzul, the Ash Fiend, in the Demonic Ruins. Two phases, minions, telegraphed attacks, drops on core demons via the `npc_death` hook |
 | `grizzlemaw` | a free-to-play boss: a she-bear west of Lumbridge whose cubs call her into the fight. Her pelt becomes a cape at Crafting 28 |
-| `gurgle` | a river troll who throws stones at range and eats raw fish from your pack to heal. He drops fish to cook |
+| `gurgle` | a river troll who throws stones at range and eats raw fish from your pack to heal. He drops fish to cook, and one kill in 16 a hood, a later revision's model, relabelled for this one |
 | `forgebound` | an iron golem in the Dwarven Mine that shrugs off blades. It drops ore, and its core becomes gauntlets at Smithing 60 |
-| `mossgrave` | a bog wyrm among the Wilderness green dragons: dragonfire, a poison miasma and wyrmlings. Drops hides, and a scale for a dragonhide body at Crafting 63 |
+| `mossgrave` | a bog wyrm among the Wilderness green dragons: dragonfire, a poison miasma and wyrmlings. Drops hides, and a scale for a dragonhide body at Crafting 63, also a later revision's model |
 | `timber` | a skill change: Woodcutting retuned by overriding one upstream script and patching one upstream config (API 1.1) |
 
 The numbers behind the bosses, and the rules they are held to, are in [BALANCE.md](BALANCE.md).
@@ -70,6 +71,18 @@ reshuffle silently rewrites what people own.
 
 The installer copies them out of your own content checkout. A plugin is a recipe, so nothing
 extracted from a cache is redistributed here.
+
+A worn item or a dialogue head is *rigged*: its vertices carry labels that tie them to animation
+groups, and Jagex renumbered those groups between revisions. Such an asset says which skeleton it
+belongs to, and the installer relabels it onto this revision's as it copies it (API 1.2):
+
+```json
+{ "from": "377-wip", "model": "models/obj/obj_ham_hood_manwear.ob2", "as": "plugin_river_troll_hood_manwear", "rig": "human" }
+```
+
+`rig` is `human` for anything on the player's body and `chathead` for a dialogue head. The label map
+is learned from the models both revisions share, and checked by a test that relabels two 377 models
+and gets 289's own coif and gloves back byte for byte.
 
 **A target revision.** `"revision": 289` is enforced at install. Ids are per-revision - npc and loc
 both move between 289 and 377 - so a plugin used on the wrong one would not fail cleanly, it would
@@ -128,9 +141,9 @@ Woodcutting is the worked example. The same three tools reach every skill.
 
 ## Known limits
 
-- **Rigged models do not port between revisions.** Vertex and face labels are reassigned per
-  model, so an imported humanoid deforms when animated. A model bound to few label groups, like a
-  weapon held in one hand, is usually fine. The tooling warns on import.
+- **An imported npc still needs re-rigging by hand.** `rig` covers the player's body and dialogue
+  heads, whose skeletons are shared across hundreds of models. An npc's skeleton is its own, so
+  there is nothing to learn its renumbering from. The tooling warns on import.
 - **npc ids are scarce at 289** - the type is an 11-bit field, leaving a few hundred ids in total
   across every plugin on a server. Objects, scenery and varbits are effectively unlimited.
 - **Plugin locs are not drawn on the minimap.** The client draws its map icons from its own copy
